@@ -1,0 +1,9 @@
+{
+  "name": "A股涨停复盘终端",
+  "short_name": "涨停复盘",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#10151f",
+  "theme_color": "#10151f",
+  "description": "A股涨停梯队与多周期行情复盘"
+}

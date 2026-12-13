@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10151f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="涨停复盘">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>A股涨停复盘与连板监控</title>
+<style>
+:root{--bg:#080f1b;--panel:#101b2b;--panel2:#15243a;--line:#263951;--text:#eaf0f8;--muted:#91a4ba;--red:#ff5964;--green:#20c58a;--blue:#68adff;--gold:#f1bd5b;--shadow:0 12px 35px #0003}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#193451 0,transparent 40%),var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1500px;margin:auto;padding:22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#f45a63,#a91d35);display:grid;place-items:center;font-size:22px;box-shadow:0 8px 22px #ff596433}
+h1{font-size:22px;margin:0}.desc{font-size:12px;color:var(--muted);margin-top:3px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,select{background:#0b1524;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 11px;outline:none}
+.btn{border:1px solid #326ca6;background:#1e5489;color:white;border-radius:9px;padding:9px 13px}.btn.secondary{background:#14243a;border-color:var(--line);color:#c6d4e4}.btn:hover{filter:brightness(1.13)}
+.livepill{display:inline-flex;align-items:center;gap:7px;color:#9fe4c7;font-size:12px;padding:7px 10px;border:1px solid #245b4b;background:#102a27;border-radius:20px}.dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px #20c58a}
+.banner{padding:11px 14px;border:1px solid #67542c;background:#292315;color:#e8cb86;border-radius:10px;font-size:12px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin-bottom:14px}.card,.panel{background:linear-gradient(160deg,#132238,#0e1929);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}
+.card{padding:14px 15px}.klabel{font-size:12px;color:var(--muted)}.kvalue{font-size:27px;font-weight:750;margin:4px 0}.kfoot{font-size:11px;color:#71869f}.red{color:var(--red)}.green{color:var(--green)}.gold{color:var(--gold)}.blue{color:var(--blue)}
+.main{display:grid;grid-template-columns:minmax(0,1.03fr) minmax(430px,.97fr);gap:14px}
+.panel{overflow:hidden;min-width:0}.phead{padding:13px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.phead h2{font-size:15px;margin:0}.muted{color:var(--muted);font-size:11px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#0b1626;color:var(--muted);padding:7px 10px;border-radius:8px;font-size:12px}.tab.active{background:#214c77;border-color:#3b7dbb;color:white}
+.filters{display:flex;gap:8px;padding:11px 13px;border-bottom:1px solid var(--line);flex-wrap:wrap}.filters input{min-width:120px;flex:1}
+.tablewrap{max-height:600px;overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:10px 11px;border-bottom:1px solid #1d2d42;text-align:left;font-size:12px}th{position:sticky;top:0;background:#14243a;color:var(--muted);z-index:2}tbody tr{cursor:pointer}tbody tr:hover{background:#182c45}tbody tr.selected{background:#203d5e}
+.pill{display:inline-block;border-radius:5px;padding:2px 7px;background:#39232d;color:#ff9098;font-size:11px}.pill.gold{background:#3b3020;color:#f5ca75}.pill.blue{background:#183452;color:#8cc5ff}
+.empty{text-align:center;color:var(--muted);padding:34px 12px}.listfoot{padding:10px 13px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.detail{padding:14px}.stockline{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.stockline strong{font-size:20px}.stockline span{color:var(--muted);font-size:12px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:13px 0}.metric{background:#17283e;border:1px solid #243b56;border-radius:9px;padding:9px}.metric span{font-size:11px;color:var(--muted)}.metric b{display:block;font-size:15px;margin-top:3px}
+.chart{height:315px;border:1px solid var(--line);background:#0a1422;border-radius:10px;overflow:hidden}.chart canvas{width:100%;height:100%;display:block}.chartmeta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 2px;color:var(--muted);font-size:11px}
+.extra{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.mini{background:#142238;border:1px solid #243951;border-radius:9px;padding:11px}.mini h3{margin:0 0 8px;font-size:12px}.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:11px;padding:4px 7px;border-radius:6px;background:#20334c;color:#b8cce2}
+.footer{margin:14px 2px;color:#72869e;font-size:11px}
+@media(max-width:1050px){.main{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){.app{padding:12px}.kpis{grid-template-columns:repeat(2,1fr)}.kvalue{font-size:23px}.metrics{grid-template-columns:repeat(2,1fr)}.chart{height:255px}h1{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">涨</div><div><h1>A股涨停复盘终端</h1><div class="desc">首板 · 二板 · 连板梯队 · 个股分时与多周期K线</div></div></div>
+ <div class="toolbar">
+  <span class="livepill"><i class="dot"></i><span id="connText">等待数据服务</span></span>
+  <input type="date" id="tradeDate">
+  <button class="btn" id="queryBtn">查询日期</button>
+  <button class="btn secondary" id="refreshBtn">刷新</button>
+ </div>
+</header>
+
+<div class="banner" id="notice">真实行情模式：请先启动配套 Python 服务并配置有相应权限的行情数据账号。页面不会生成虚构股票数据。日度涨停统计与盘中实时行情是不同数据服务，具体更新速度取决于数据商。</div>
+
+<section class="kpis">
+ <div class="card"><div class="klabel">当日涨停</div><div class="kvalue red" id="kTotal">—</div><div class="kfoot">所选交易日收盘统计</div></div>
+ <div class="card"><div class="klabel">首板</div><div class="kvalue" id="kFirst">—</div><div class="kfoot">连续涨停次数 = 1</div></div>
+ <div class="card"><div class="klabel">二板</div><div class="kvalue gold" id="kSecond">—</div><div class="kfoot">连续涨停次数 = 2</div></div>
+ <div class="card"><div class="klabel">三板及以上</div><div class="kvalue" id="kHigh">—</div><div class="kfoot">连续涨停次数 ≥ 3</div></div>
+ <div class="card"><div class="klabel">列表更新时间</div><div class="kvalue" style="font-size:17px" id="kUpdated">—</div><div class="kfoot" id="kDate">尚未查询</div></div>
+</section>
+
+<main class="main">
+<section class="panel">
+ <div class="phead"><h2>涨停梯队</h2><div class="tabs" id="boardTabs">
+  <button class="tab active" data-board="all">全部</button><button class="tab" data-board="1">首板</button><button class="tab" data-board="2">二板</button><button class="tab" data-board="3">三板+</button>
+ </div></div>
+ <div class="filters"><input id="search" placeholder="搜索股票代码或名称"><select id="sort"><option value="board">按连板高度</option><option value="pct">按涨幅</option><option value="amount">按成交额</option></select></div>
+ <div class="tablewrap"><table><thead><tr><th>代码</th><th>名称</th><th>连板</th><th>涨幅</th><th>首封时间</th><th>炸板</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">请查询交易日，加载真实数据</td></tr></tbody></table></div>
+ <div class="listfoot"><span id="listInfo">尚未加载数据</span><span>点击任意股票查看详情</span></div>
+</section>
+
+<section class="panel">
+ <div class="phead"><h2>个股行情详情</h2><div class="tabs" id="periodTabs">
+  <button class="tab active" data-period="1min">分时</button><button class="tab" data-period="D">日K</button><button class="tab" data-period="W">周K</button><button class="tab" data-period="M">月K</button>
+ </div></div>
+ <div class="detail">
+  <div class="stockline"><strong id="stockName">尚未选择股票</strong><span id="stockCode">—</span><span class="pill blue" id="stockBoard">等待选择</span></div>
+  <div class="metrics">
+   <div class="metric"><span>收盘/最新价</span><b id="mPrice">—</b></div><div class="metric"><span>涨跌幅</span><b id="mPct">—</b></div>
+   <div class="metric"><span>成交额</span><b id="mAmount">—</b></div><div class="metric"><span>换手率</span><b id="mTurn">—</b></div>
+  </div>
+  <div class="chart"><canvas id="chart"></canvas></div>
+  <div class="chartmeta"><span id="chartTitle">选择左侧股票加载行情</span><span id="chartSource">数据源：未连接</span></div>
+  <div class="extra">
+   <div class="mini"><h3>涨停信息</h3><div class="chips" id="limitInfo"><span class="chip">等待股票选择</span></div></div>
+   <div class="mini"><h3>题材 / 行业信息</h3><div class="chips" id="themeInfo"><span class="chip">以数据源返回字段为准</span></div></div>
+  </div>
+ </div>
+</section>
+</main>
+<div class="footer">说明：首板/二板依据数据源的连续涨停次数字段分类；涨停原因、概念题材需要额外接入可靠的题材/公告数据源。自动刷新仅轮询已连接接口，不代表上游数据为逐笔实时行情。投资有风险，页面仅用于信息整理与复盘。</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let allStocks=[],activeBoard='all',activePeriod='1min',selected=null,autoTimer=null;
+const now=new Date();$('tradeDate').value=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const fmt=(v,n=2)=>{let x=Number(v);return Number.isFinite(x)?x.toFixed(n):'—'};
+const cash=v=>{let x=Number(v);if(!Number.isFinite(x))return '—';return x>=1e8?(x/1e8).toFixed(2)+'亿':x>=1e4?(x/1e4).toFixed(1)+'万':x.toFixed(0)};
+const boards=s=>Number(s.limit_times??s.board_count??0);
+async function getJSON(url){let r=await fetch(url);let j=await r.json();if(!r.ok)throw Error(j.detail||j.error||'请求失败');return j}
+function setTabs(id,key,value){document.querySelectorAll('#'+id+' .tab').forEach(x=>x.classList.toggle('active',x.dataset[key]===value))}
+function visibleStocks(){
+ let q=$('search').value.trim().toLowerCase(),arr=allStocks.filter(s=>activeBoard==='all'||(activeBoard==='1'&&boards(s)===1)||(activeBoard==='2'&&boards(s)===2)||(activeBoard==='3'&&boards(s)>=3));
+ if(q)arr=arr.filter(s=>(s.name||'').toLowerCase().includes(q)||(s.ts_code||'').toLowerCase().includes(q));
+ let sort=$('sort').value;arr.sort((a,b)=>sort==='pct'?Number(b.pct_chg)-Number(a.pct_chg):sort==='amount'?Number(b.amount)-Number(a.amount):boards(b)-boards(a)||Number(b.pct_chg)-Number(a.pct_chg));return arr;
+}
+function renderRows(){
+ let arr=visibleStocks();$('rows').innerHTML=arr.length?arr.map(s=>`<tr data-code="${s.ts_code}" class="${selected?.ts_code===s.ts_code?'selected':''}">
+ <td>${s.ts_code||'—'}</td><td>${s.name||'—'}</td><td><span class="pill ${boards(s)>=3?'gold':''}">${boards(s)||'—'}板</span></td>
+ <td class="red">${fmt(s.pct_chg)}%</td><td>${s.first_time||'—'}</td><td>${s.open_times??'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">当前条件下没有股票数据</td></tr>';
+ document.querySelectorAll('#rows tr[data-code]').forEach(tr=>tr.addEventListener('click',()=>choose(allStocks.find(s=>s.ts_code===tr.dataset.code))));
+ $('listInfo').textContent=`当前显示 ${arr.length} 只 / 共 ${allStocks.length} 只`;
+}
+async function loadList(){
+ $('connText').textContent='正在连接';$('listInfo').textContent='正在获取数据…';
+ try{
+  let d=$('tradeDate').value,j=await getJSON('/api/limit-list?date='+encodeURIComponent(d));
+  allStocks=j.items||[];let sm=j.summary||{};
+  $('kTotal').textContent=sm.total??allStocks.length;$('kFirst').textContent=sm.first??allStocks.filter(s=>boards(s)===1).length;
+  $('kSecond').textContent=sm.second??allStocks.filter(s=>boards(s)===2).length;$('kHigh').textContent=sm.higher??allStocks.filter(s=>boards(s)>=3).length;
+  $('kUpdated').textContent=j.updated_at||'—';$('kDate').textContent=d;$('connText').textContent='数据服务已连接';
+  $('notice').textContent=j.note||'数据已加载。行情时效以数据供应商为准。';renderRows();
+  if(selected){let fresh=allStocks.find(s=>s.ts_code===selected.ts_code);if(fresh)choose(fresh)}
+ }catch(e){$('connText').textContent='数据服务未就绪';$('listInfo').textContent=e.message;$('rows').innerHTML=`<tr><td colspan="6" class="empty">${e.message}<br>请确认后端已启动、Token及接口权限正确。</td></tr>`}
+}
+async function choose(s){
+ if(!s)return;selected=s;renderRows();
+ $('stockName').textContent=s.name||'—';$('stockCode').textContent=s.ts_code||'—';$('stockBoard').textContent=boards(s)+'板';
+ $('mPrice').textContent=fmt(s.close);$('mPct').textContent=fmt(s.pct_chg)+'%';$('mAmount').textContent=cash(s.amount);$('mTurn').textContent=fmt(s.turnover_ratio)+'%';
+ $('limitInfo').innerHTML=[`连板：${boards(s)}板`,`首次封板：${s.first_time||'—'}`,`最后封板：${s.last_time||'—'}`,`炸板次数：${s.open_times??'—'}`].map(x=>`<span class="chip">${x}</span>`).join('');
+ let tags=[s.industry,s.theme,s.reason].filter(Boolean);$('themeInfo').innerHTML=tags.length?tags.map(x=>`<span class="chip">${x}</span>`).join(''):'<span class="chip">暂无已接入题材数据</span>';
+ await loadChart();
+}
+async function loadChart(){
+ if(!selected)return;$('chartTitle').textContent='正在获取行情…';
+ try{let j=await getJSON(`/api/kline?code=${encodeURIComponent(selected.ts_code)}&period=${activePeriod}&date=${encodeURIComponent($('tradeDate').value)}`);
+ draw(j.items||[],activePeriod);$('chartTitle').textContent=`${selected.name} · ${activePeriod==='1min'?'分时':activePeriod==='D'?'日K':activePeriod==='W'?'周K':'月K'} · ${(j.items||[]).length} 个数据点`;$('chartSource').textContent='数据源：Tushare Pro';
+ }catch(e){draw([],activePeriod);$('chartTitle').textContent='行情暂不可用：'+e.message;$('chartSource').textContent='请检查接口权限 / 日期'}
+}
+function draw(data,period){
+ const c=$('chart'),ctx=c.getContext('2d'),r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;ctx.scale(dpr,dpr);
+ let w=r.width,h=r.height,p={l:48,r:12,t:18,b:28},cw=w-p.l-p.r,ch=h-p.t-p.b;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#263951';ctx.fillStyle='#91a4ba';ctx.font='10px sans-serif';
+ for(let i=0;i<=4;i++){let yy=p.t+ch*i/4;ctx.beginPath();ctx.moveTo(p.l,yy);ctx.lineTo(w-p.r,yy);ctx.stroke()}
+ if(!data.length){ctx.textAlign='center';ctx.fillText('暂无行情数据',w/2,h/2);return}
+ let vals=data.map(v=>Number(v.close??v.last)).filter(Number.isFinite),los=data.map(v=>Number(v.low)).filter(Number.isFinite),his=data.map(v=>Number(v.high)).filter(Number.isFinite);if(!vals.length)return;
+ let mn=Math.min(...(los.length?los:vals)),mx=Math.max(...(his.length?his:vals));if(mn===mx){mn*=.99;mx*=1.01}
+ const xx=i=>p.l+(data.length<2?cw/2:i*cw/(data.length-1)),yy=v=>p.t+(mx-v)/(mx-mn)*ch;
+ ctx.textAlign='right';for(let i=0;i<=4;i++)ctx.fillText((mx-(mx-mn)*i/4).toFixed(2),p.l-6,p.t+ch*i/4+3);
+ if(period==='1min'){
+  ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(xx(i),yy(v)):ctx.moveTo(xx(i),yy(v)));ctx.strokeStyle='#68adff';ctx.lineWidth=2;ctx.stroke();
+ }else{
+  let bw=Math.max(2,cw/data.length*.58);
+  data.forEach((v,i)=>{let o=Number(v.open),cl=Number(v.close),hi=Number(v.high),lo=Number(v.low);if(![o,cl,hi,lo].every(Number.isFinite))return;let color=cl>=o?'#ff5964':'#20c58a';ctx.strokeStyle=color;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(xx(i),yy(hi));ctx.lineTo(xx(i),yy(lo));ctx.stroke();ctx.fillRect(xx(i)-bw/2,Math.min(yy(o),yy(cl)),bw,Math.max(1,Math.abs(yy(o)-yy(cl))))})
+ }
+ ctx.fillStyle='#91a4ba';ctx.textAlign='left';ctx.fillText(data[0].trade_date||data[0].date||data[0].time||'',p.l,h-8);ctx.textAlign='right';ctx.fillText(data[data.length-1].trade_date||data[data.length-1].date||data[data.length-1].time||'',w-p.r,h-8);
+}
+$('queryBtn').onclick=loadList;$('refreshBtn').onclick=loadList;$('search').oninput=renderRows;$('sort').onchange=renderRows;
+$('boardTabs').onclick=e=>{let b=e.target.closest('[data-board]');if(!b)return;activeBoard=b.dataset.board;setTabs('boardTabs','board',activeBoard);renderRows()};
+$('periodTabs').onclick=e=>{let b=e.target.closest('[data-period]');if(!b)return;activePeriod=b.dataset.period;setTabs('periodTabs','period',activePeriod);loadChart()};
+window.addEventListener('resize',()=>{if(selected)loadChart()});
+loadList();
+</script>
+<script>
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {})); }
+</script>
+</body></html>
